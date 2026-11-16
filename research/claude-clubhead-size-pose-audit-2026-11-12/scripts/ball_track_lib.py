@@ -15,7 +15,8 @@ from common import AUDIT
 
 
 def radar_speed(shot):
-    replay = json.loads((AUDIT / "results" / ("shot%d" % shot) / "replay.json").read_text())
+    import common
+    replay = json.loads(common.replay_json(shot).read_text())
     return float(replay["stages"]["ops"]["result"]["ball_speed_mph"]) * 0.44704
 
 

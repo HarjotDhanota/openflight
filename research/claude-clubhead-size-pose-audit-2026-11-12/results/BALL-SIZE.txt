@@ -1,0 +1,17 @@
+SHOT 1   application: diameter 24.01 px (supported, +-0.30), lens distance 1781 mm
+   half-level arc (my earlier routine): diameter 22.95 px = -4.4 % against the application's
+   steepest-fall arc: diameter 23.75 px = -1.1 % against the application's; 74 rays, circle rms 0.12 px; left arc 22.95 px, right arc 24.13 px (differ 4.9 %); distance 1800 mm
+SHOT 2   application: diameter 21.73 px (one_sided, +-2.62), lens distance 1981 mm
+   half-level arc (my earlier routine): diameter 18.81 px = -13.4 % against the application's
+   steepest-fall arc: diameter 20.64 px = -5.0 % against the application's; 74 rays, circle rms 0.12 px; left arc 20.10 px, right arc 20.56 px (differ 2.2 %); distance 2085 mm
+SHOT 3   application: diameter 19.02 px (one_sided, +-2.62), lens distance 2270 mm
+   half-level arc (my earlier routine): diameter 17.63 px = -7.3 % against the application's
+   steepest-fall arc: diameter 19.08 px = +0.3 % against the application's; 70 rays, circle rms 0.21 px; left arc 18.22 px, right arc 19.18 px (differ 5.0 %); distance 2263 mm
+SHOT 4   application: diameter 20.36 px (one_sided, +-2.62), lens distance 2111 mm
+   half-level arc (my earlier routine): diameter 20.08 px = -1.4 % against the application's
+   steepest-fall arc: diameter 20.88 px = +2.5 % against the application's; 74 rays, circle rms 0.18 px; left arc 19.52 px, right arc 20.26 px (differ 3.5 %); distance 2059 mm
+
+RULE (a) shot 1 within 2 % of the application's all-round rim: 1.1 % -> pass
+RULE (b) left and right arcs within 3 % on every shot: worst 5.0 % -> FAIL
+RULE (c) one pitch and one height for all four: misfit 1.5 % with the application's distances (height 57 mm, pitch 1.65 deg), 1.6 % with the new (height 63 mm, pitch 1.81 deg) -> FAIL
+-> the runner is NOT run with these distances.

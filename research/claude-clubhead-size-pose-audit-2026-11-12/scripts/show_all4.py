@@ -33,6 +33,10 @@ if SOURCE == "outline":
 if SOURCE == "system":   # the single frozen runner of PROTOCOL addendum 14
     run = json.loads((AUDIT / "results" / "system-run.json").read_text())
     reading = {n: (run[str(n)]["impact"]["from_toe"], run[str(n)]["impact"]["above_le"]) for n in (1, 2, 3, 4) if run[str(n)]["status"] == "read"}
+EXTRA = {}
+if os.environ.get("EXTRA_MODEL") == "generic":      # PROTOCOL addendum 15, run G1
+    gen = json.loads((AUDIT / "results" / "system-run-generic.json").read_text())
+    EXTRA = {n: (gen[str(n)]["impact"]["from_toe"], gen[str(n)]["impact"]["above_le"]) for n in (1, 2, 3, 4) if gen[str(n)]["status"] == "read"}
 METHOD = {"ferrule": "TS4 model placed by shaft and ferrule.", "outline": "TS4 model placed by hosel line, top edge and toe; no club length given.",
           "system": "Single frozen runner (hosel line, top edge, toe; angles from the camera's ball track and club descent)."}[SOURCE]
 TAIL = "" if SOURCE == "ferrule" else ", method developed on these four shots (not a blind test)"
@@ -65,7 +69,12 @@ for a, n in zip(axs.ravel(), (1, 2, 3, 4)):
     r = reading[n]
     p = to_pixel(ph, *r) + shift
     a.scatter([p[0]], [p[1]], s=270, marker="x", c="#39ff14", linewidths=3.0, zorder=6,
-              label="research reading: %.1f, %.1f   (miss %+.1f across, %+.1f up; %.1f mm apart)" % (r[0], r[1], r[0] - mark[0], r[1] - mark[1], float(np.hypot(r[0] - mark[0], r[1] - mark[1]))))
+              label=("TS4 model: " if EXTRA else "research reading: ") + "%.1f, %.1f   (miss %+.1f across, %+.1f up; %.1f mm apart)" % (r[0], r[1], r[0] - mark[0], r[1] - mark[1], float(np.hypot(r[0] - mark[0], r[1] - mark[1]))))
+    if n in EXTRA:
+        e = EXTRA[n]
+        q2 = to_pixel(ph, *e) + shift
+        a.scatter([q2[0]], [q2[1]], s=190, marker="^", c="#ffe600", edgecolors="k", linewidths=1.0, zorder=6,
+                  label="generic model, same runner: %.1f, %.1f   (miss %+.1f across, %+.1f up; %.1f mm apart)" % (e[0], e[1], e[0] - mark[0], e[1] - mark[1], float(np.hypot(e[0] - mark[0], e[1] - mark[1]))))
     app = APP[n]
     if app is None:
         a.plot([], [], color="#ff8c00", linewidth=0, label="app: shot refused, no reading")
@@ -88,7 +97,7 @@ for a, n in zip(axs.ravel(), (1, 2, 3, 4)):
 fig.suptitle("Impact location on the face photos, all four shots (mm from the toe tip, mm above the leading edge). " + METHOD + "\n"
              "Research readings, one club, one session" + TAIL + ". The mark's own position is uncertain by about 1 mm across and 1-3 mm in height.", fontsize=14)
 fig.subplots_adjust(left=0.02, right=0.98, top=0.91, bottom=0.09, wspace=0.04, hspace=0.34)
-fig.savefig(AUDIT / "figures" / {"ferrule": "all4-on-photo.png", "outline": "all4-on-photo-outline.png", "system": "all4-on-photo-system.png"}[SOURCE], dpi=62)
+fig.savefig(AUDIT / "figures" / {"ferrule": "all4-on-photo.png", "outline": "all4-on-photo-outline.png", "system": "all4-on-photo-system.png" if not EXTRA else "all4-on-photo-system-generic.png"}[SOURCE], dpi=62)
 print("wrote the %s figure" % SOURCE)
 mk = {n: (0.5 * (pm.record[str(n)]["lines"][0] + pm.record[str(n)]["outline"][0]), 0.5 * (pm.record[str(n)]["lines"][1] + pm.record[str(n)]["outline"][1])) for n in (1, 2, 3, 4)}
 for n in (1, 2, 3, 4):

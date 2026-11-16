@@ -23,6 +23,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+import common
 import diag_lib as dl
 import outline_lib as ol
 import pipeline_lib as pl
@@ -40,6 +41,16 @@ LENS_MM, BALL_MM = 95.0, 21.35
 ARC_TURN_DEG_PER_MS = 1.3
 PORT_CHECK = os.environ.get("PORT_CHECK") == "1"
 EMPTY = np.zeros((0, 3))
+# PROTOCOL addendum 15. Defaults reproduce addendum 14's run exactly.
+MODEL = os.environ.get("MODEL", "ts4")            # "generic": the application's own iron outline at its own size
+WIDTH = os.environ.get("WIDTH", "fixed")          # "free": the model's width scaled about the shaft axis to meet the toe
+if MODEL == "generic":
+    import rig
+    ol.SPEC = rig.generic()
+TAG = ("-" + common.SESSION["name"] if common.SESSION else "") + ("" if MODEL == "ts4" else "-" + MODEL) + ("" if WIDTH == "fixed" else "-freewidth") + os.environ.get("OUT_TAG", "")
+FRAME_SHAPE, SPACING_MS = (400, 640), (3.3, 3.9)
+# PROTOCOL addendum 16: offsets for the sensitivity test; all zero = the runner as frozen
+PERTURB = {"face": 0.0, "loft": 0.0, "roll": 0.0, "t_mid": 0.0, "rim_mm": 0.0, "top_px": 0.0, "ferrule_after_px": 0.0}
 
 
 def say(t=""):
@@ -126,12 +137,20 @@ def descent(s, rest, t_mid_abs):
 # ------------------------------------------------------------------ steps 5 and 6
 def place_and_read(n, s, B, C, angles):
     """Addendum 13 pass 6, variant W1 (W0 without 4 toe rows). Returns (result dict, None) or (None, reason)."""
+    if PERTURB["ferrule_after_px"]:
+        C = dict(C)
+        C["ferrule"] = dict(C["ferrule"])
+        C["ferrule"]["y"] += PERTURB["ferrule_after_px"]
     sh = pl.Shot(n, angles=angles, track_kwargs=ol.RADIAL, shared=SimpleNamespace(s=s, B=B, edge_r=EMPTY, C=C))
-    t_mid = sh.track["fits"]["pixels + radar"]["t_mid"]
+    t_mid = sh.track["fits"]["pixels + radar"]["t_mid"] + PERTURB["t_mid"]
     f = sh.fr
     o, why = ol.observe_outline(s, f, B)
     if o is None:
         return None, "no outline on the last rest frame (%s)" % why
+    if PERTURB["top_px"]:
+        o = dict(o)
+        o["cav"] = o["cav"].copy()
+        o["cav"][:, 1] += PERTURB["top_px"]
     mm_per_px = float(dl.origin_at(s, f)[2]) / s["scene"].focal
     vals_mm = [v * mm_per_px for v in o["t_vals"]]
     try:
@@ -147,7 +166,7 @@ def place_and_read(n, s, B, C, angles):
         pass
     if len(vals_mm) < 6:
         return None, "rim thickness: only %d values on the two frames (6 needed)" % len(vals_mm)
-    t = float(np.median(vals_mm)) / mm_per_px
+    t = (float(np.median(vals_mm)) + PERTURB["rim_mm"]) / mm_per_px
     use_toe = len(o["toe"]) >= 4
     top_pts = np.array([(c[0], c[1]) for c in o["cav"]])
     top_inset = np.full(len(top_pts), t / ol.SLOPE_FACTOR)
@@ -157,30 +176,40 @@ def place_and_read(n, s, B, C, angles):
     z = float(dl.origin_at(s, f)[2])
     sol = None
     for _ in range(3):
-        origin, k, shaft_rms, r_pts = ol.fit(sh, f, B, z, pts, inset, False, n_top=len(top_pts))
+        origin, k, shaft_rms, r_pts = ol.fit(sh, f, B, z, pts, inset, WIDTH == "free" and use_toe, n_top=len(top_pts))
         sol = sh.solve(ol.scaled(k), t_mid, "ferrule", True, trace_anchor=origin)
         z = float(sol["rest"][2])
     rd = sol["reading"]
     n_top = len(top_pts)
-    return {"from_toe": float(rd["from_toe"]), "above_le": float(rd["above_le"]), "variant": "hosel + top + toe" if use_toe else "hosel + top (fewer than 4 toe rows)",
+    return {"from_toe": float(rd["from_toe"]) / k, "above_le": float(rd["above_le"]), "width": float(k), "variant": "hosel + top + toe" if use_toe else "hosel + top (fewer than 4 toe rows)",
             "rim_mm": t * mm_per_px, "rim_values": len(vals_mm), "top_columns": int(n_top), "toe_rows": int(len(o["toe"])),
             "fit_rms_px": {"shaft": shaft_rms, "top": float(np.sqrt(np.mean(r_pts[:n_top] ** 2))), "toe": float(np.sqrt(np.mean(r_pts[n_top:] ** 2))) if use_toe else None},
             "implied_ferrule_mm": float(sh.ferrule_length(sol["club"], sol["rest"], B)), "t_mid": float(t_mid), "frames": [int(sh.fr), int(sh.fc)],
             "after_contact_ms": float(sh.t_app + t_mid - sh.times[sh.fr])}, None
 
 
-def run_shot(n):
+def prepare(n):
+    """Steps 1-4 for one shot: (record, None) when refused, else (record, (s, B, C, angles))."""
     rec = {"shot": n, "status": "refused"}
+    try:
+        full, ts = common.frames(n)
+    except Exception as exc:
+        rec["reason"] = "capture: %s" % exc
+        return rec, None
+    spacing = float(np.median(np.diff(ts))) / 1e6
+    if tuple(full.shape[1:]) != FRAME_SHAPE or not SPACING_MS[0] <= spacing <= SPACING_MS[1]:
+        rec["reason"] = "recorded at %dx%d, %.2f ms between frames: the runner is defined at 640x400 and 276 frames a second" % (full.shape[2], full.shape[1], spacing)
+        return rec, None
     try:
         s = sf.build(n)
     except Exception as exc:
         rec["reason"] = "frames: %s" % exc
-        return rec
+        return rec, None
     B, C = sf.observations(s)
     if B is None or C is None:
         rec["reason"] = "the shaft and ferrule were not found on a frame next to contact"
-        return rec
-    replay = json.loads((AUDIT / "results" / ("shot%d" % n) / "replay.json").read_text())
+        return rec, None
+    replay = json.loads(common.replay_json(n).read_text())
     m = replay["stages"]["full_shot"]["metrics"]
     yaw = s["state"]["yaw"]
     rec["sensors"] = {"ball_speed_mph_radar": m["ball_speed"]["value"], "club_speed_mph_radar": m["club_speed"]["value"], "club_path_deg": m["club_path"]["value"], "dynamic_lie_deg": m["dynamic_lie"]["value"]}
@@ -190,7 +219,7 @@ def run_shot(n):
         sh0 = pl.Shot(n, track_kwargs=ol.RADIAL, shared=SimpleNamespace(s=s, B=B, edge_r=EMPTY, C=C))
         if sh0.track is None:
             rec["reason"] = "the ball could not be tracked after contact"
-            return rec
+            return rec, None
         fz = sh0.track["fits"]["pixels + radar"]
         P0 = s["scene"].ball
         rng = float(np.linalg.norm(P0))
@@ -207,9 +236,16 @@ def run_shot(n):
                          "attack_frames": used, "club_path_deg": m["club_path"]["value"], "mid_contact_ms_after_rest_frame": float(t_mid_abs - sh0.times[sh0.fr]), "ball_frames": sh0.track["frames"]}
         if inv is None:
             rec["reason"] = "the launch and club direction are outside the application's inversion"
-            return rec
+            return rec, None
         angles = (inv[0] - yaw, inv[1], s["angles"][2])
         rec["fusion"].update({"face_deg": inv[0], "dynamic_loft_deg": inv[1], "roll_deg": s["angles"][2]})
+    return rec, (s, B, C, angles)
+
+
+def finish(n, rec, ctx):
+    """Steps 5-6."""
+    s, B, C, angles = ctx
+    angles = (angles[0] + PERTURB["face"], angles[1] + PERTURB["loft"], angles[2] + PERTURB["roll"])
     res, why = place_and_read(n, s, B, C, angles)
     if res is None:
         rec["reason"] = why
@@ -218,75 +254,81 @@ def run_shot(n):
     return rec
 
 
-if PORT_CHECK:
-    ref = json.loads((AUDIT / "results" / "outline-fit4-measured.json").read_text())
-    worst = 0.0
-    for n in (1, 2, 3, 4):
-        r = run_shot(n)
-        want = ref[str(n)]["variants"]["W1"]["reading"]
-        got = [r["impact"]["from_toe"], r["impact"]["above_le"]] if r["status"] == "read" else [float("nan")] * 2
-        worst = max(worst, abs(got[0] - want[0]), abs(got[1] - want[1]))
-        print("port check shot %d: runner %.4f / %.4f, seventh pass %.4f / %.4f" % (n, *got, *want))
-    print("PORT CHECK %s (largest difference %.2e mm)" % ("OK" if worst < 1e-6 else "FAILED", worst))
-    sys.exit(0)
+def run_shot(n):
+    rec, ctx = prepare(n)
+    return rec if ctx is None else finish(n, rec, ctx)
 
-shots = [int(v) for v in sys.argv[1:]] or [1, 2, 3, 4]
-records = {}
-say("SYSTEM RUN (PROTOCOL addendum 14). One procedure for every shot; no face photo and no mark is read.")
-say()
-for n in shots:
-    r = run_shot(n)
-    records[str(n)] = r
-    sn = r.get("sensors", {})
-    say("SHOT %d   radar: ball %.1f mph, club %.1f mph (line of sight)" % (n, sn.get("ball_speed_mph_radar", float("nan")), sn.get("club_speed_mph_radar", float("nan"))))
-    fu = r.get("fusion")
-    if fu:
-        say("   ball     seen on frames %s; full speed %.1f m/s (%.1f mph); launch %.1f deg up, %.1f deg right of the target line; camera pitch %.2f deg" % (
-            fu["ball_frames"], fu["ball_speed_mps"], fu["ball_speed_mps"] / 0.44704, fu["launch_vertical_deg"], fu["launch_horizontal_deg"], fu["camera_pitch_deg"]))
-        say("   club     attack %+.1f deg (%s); path %.1f deg (application)" % (fu["attack_deg"], fu["attack_how"], fu["club_path_deg"]))
-        if "face_deg" in fu:
-            say("   fusion   face %+.1f deg, dynamic loft %.1f deg, face to path %+.1f deg; mid-contact %.2f ms after the last rest frame" % (fu["face_deg"], fu["dynamic_loft_deg"], fu["face_deg"] - fu["club_path_deg"], fu["mid_contact_ms_after_rest_frame"]))
-    if r["status"] == "read":
-        im = r["impact"]
-        say("   IMPACT   %.1f mm from the toe, %.1f mm above the leading edge   [%s; frames %d/%d; rim %.1f mm from %d values; %d top columns, %d toe rows; fit rms px shaft %.2f, top %.2f%s]" % (
-            im["from_toe"], im["above_le"], im["variant"], *im["frames"], im["rim_mm"], im["rim_values"], im["top_columns"], im["toe_rows"], im["fit_rms_px"]["shaft"], im["fit_rms_px"]["top"],
-            "" if im["fit_rms_px"]["toe"] is None else ", toe %.2f" % im["fit_rms_px"]["toe"]))
-    else:
-        say("   IMPACT   NO READING: %s" % r["reason"])
+
+if __name__ == "__main__":
+    if PORT_CHECK:
+        ref = json.loads((AUDIT / "results" / "outline-fit4-measured.json").read_text())
+        worst = 0.0
+        for n in (1, 2, 3, 4):
+            r = run_shot(n)
+            want = ref[str(n)]["variants"]["W1"]["reading"]
+            got = [r["impact"]["from_toe"], r["impact"]["above_le"]] if r["status"] == "read" else [float("nan")] * 2
+            worst = max(worst, abs(got[0] - want[0]), abs(got[1] - want[1]))
+            print("port check shot %d: runner %.4f / %.4f, seventh pass %.4f / %.4f" % (n, *got, *want))
+        print("PORT CHECK %s (largest difference %.2e mm)" % ("OK" if worst < 1e-6 else "FAILED", worst))
+        sys.exit(0)
+
+    shots = [int(v) for v in sys.argv[1:]] or [1, 2, 3, 4]
+    records = {}
+    say("SYSTEM RUN (PROTOCOL addendum 14). One procedure for every shot; no face photo and no mark is read.")
     say()
-(AUDIT / "results" / "SYSTEM-RUN.txt").write_text("\n".join(OUT) + "\n")
-(AUDIT / "results" / "system-run.json").write_text(json.dumps(records, indent=1, default=float))
+    for n in shots:
+        r = run_shot(n)
+        records[str(n)] = r
+        sn = r.get("sensors", {})
+        say("SHOT %d   radar: ball %.1f mph, club %.1f mph (line of sight)" % (n, sn.get("ball_speed_mph_radar", float("nan")), sn.get("club_speed_mph_radar", float("nan"))))
+        fu = r.get("fusion")
+        if fu:
+            say("   ball     seen on frames %s; full speed %.1f m/s (%.1f mph); launch %.1f deg up, %.1f deg right of the target line; camera pitch %.2f deg" % (
+                fu["ball_frames"], fu["ball_speed_mps"], fu["ball_speed_mps"] / 0.44704, fu["launch_vertical_deg"], fu["launch_horizontal_deg"], fu["camera_pitch_deg"]))
+            say("   club     attack %+.1f deg (%s); path %.1f deg (application)" % (fu["attack_deg"], fu["attack_how"], fu["club_path_deg"]))
+            if "face_deg" in fu:
+                say("   fusion   face %+.1f deg, dynamic loft %.1f deg, face to path %+.1f deg; mid-contact %.2f ms after the last rest frame" % (fu["face_deg"], fu["dynamic_loft_deg"], fu["face_deg"] - fu["club_path_deg"], fu["mid_contact_ms_after_rest_frame"]))
+        if r["status"] == "read":
+            im = r["impact"]
+            say("   IMPACT   %.1f mm from the toe, %.1f mm above the leading edge   [%s; frames %d/%d; rim %.1f mm from %d values; %d top columns, %d toe rows; fit rms px shaft %.2f, top %.2f%s]" % (
+                im["from_toe"], im["above_le"], im["variant"], *im["frames"], im["rim_mm"], im["rim_values"], im["top_columns"], im["toe_rows"], im["fit_rms_px"]["shaft"], im["fit_rms_px"]["top"],
+                "" if im["fit_rms_px"]["toe"] is None else ", toe %.2f" % im["fit_rms_px"]["toe"]))
+        else:
+            say("   IMPACT   NO READING: %s" % r["reason"])
+        say()
+    (AUDIT / "results" / ("SYSTEM-RUN%s.txt" % TAG)).write_text("\n".join(OUT) + "\n")
+    (AUDIT / "results" / ("system-run%s.json" % TAG)).write_text(json.dumps(records, indent=1, default=float))
 
-# ---- what would have been shown: the face, toe on the left as in a face-on view, with the impact point
-spec = ol.SPEC
-fig, axs = plt.subplots(1, len(shots), figsize=(7.2 * len(shots), 7.6))
-for ax, n in zip(np.atleast_1d(axs), shots):
-    r = records[str(n)]
-    blade = spec.blade
-    x = spec.toe_u - blade[:, 0]            # mm from the toe
-    y = blade[:, 1] - spec.le_v             # mm above the leading edge
-    ax.fill(np.append(x, x[0]), np.append(y, y[0]), color="#d9d9d9", edgecolor="#404040", linewidth=1.5)
-    for yy in np.arange(8.0, 46.0, 4.0):
-        ax.plot([20.0, 62.0], [yy, yy], color="#b0b0b0", linewidth=0.8)
-    if r["status"] == "read":
-        im = r["impact"]
-        ax.add_patch(plt.Circle((im["from_toe"], im["above_le"]), 6.0, color="#d62728", alpha=0.35))
-        ax.scatter([im["from_toe"]], [im["above_le"]], s=140, marker="x", c="#d62728", linewidths=3)
-        head = "%.0f mm from toe, %.0f mm up" % (im["from_toe"], im["above_le"])
-    else:
-        head = "no impact reading"
-    fu = r.get("fusion", {})
-    lines = [head]
-    if "face_deg" in fu:
-        lines += ["ball %.0f mph, launch %.1f up / %.1f right" % (fu["ball_speed_mps"] / 0.44704, fu["launch_vertical_deg"], fu["launch_horizontal_deg"]),
-                  "attack %+.1f, path %.1f, face %+.1f, loft %.1f" % (fu["attack_deg"], fu["club_path_deg"], fu["face_deg"], fu["dynamic_loft_deg"])]
-    ax.set_title("Shot %d\n%s" % (n, "\n".join(lines)), fontsize=11)
-    ax.set_xlim(-6, 92)
-    ax.set_ylim(-8, 64)
-    ax.set_aspect("equal")
-    ax.set_xlabel("mm from the toe (toe on the left, as when looking at the face)", fontsize=9)
-    ax.set_ylabel("mm above the leading edge", fontsize=9)
-    ax.tick_params(labelsize=8)
-fig.suptitle("What the system would have shown: impact on the face and the fused numbers. Research runner; reads no face photo.", fontsize=12)
-fig.tight_layout(rect=(0, 0, 1, 0.95))
-fig.savefig(AUDIT / "figures" / "system-run.png", dpi=70)
+    # ---- what would have been shown: the face, toe on the left as in a face-on view, with the impact point
+    spec = ol.SPEC
+    fig, axs = plt.subplots(1, len(shots), figsize=(7.2 * len(shots), 7.6))
+    for ax, n in zip(np.atleast_1d(axs), shots):
+        r = records[str(n)]
+        blade = spec.blade
+        x = spec.toe_u - blade[:, 0]            # mm from the toe
+        y = blade[:, 1] - spec.le_v             # mm above the leading edge
+        ax.fill(np.append(x, x[0]), np.append(y, y[0]), color="#d9d9d9", edgecolor="#404040", linewidth=1.5)
+        for yy in np.arange(8.0, 46.0, 4.0):
+            ax.plot([20.0, 62.0], [yy, yy], color="#b0b0b0", linewidth=0.8)
+        if r["status"] == "read":
+            im = r["impact"]
+            ax.add_patch(plt.Circle((im["from_toe"], im["above_le"]), 6.0, color="#d62728", alpha=0.35))
+            ax.scatter([im["from_toe"]], [im["above_le"]], s=140, marker="x", c="#d62728", linewidths=3)
+            head = "%.0f mm from toe, %.0f mm up" % (im["from_toe"], im["above_le"])
+        else:
+            head = "no impact reading"
+        fu = r.get("fusion", {})
+        lines = [head]
+        if "face_deg" in fu:
+            lines += ["ball %.0f mph, launch %.1f up / %.1f right" % (fu["ball_speed_mps"] / 0.44704, fu["launch_vertical_deg"], fu["launch_horizontal_deg"]),
+                      "attack %+.1f, path %.1f, face %+.1f, loft %.1f" % (fu["attack_deg"], fu["club_path_deg"], fu["face_deg"], fu["dynamic_loft_deg"])]
+        ax.set_title("Shot %d\n%s" % (n, "\n".join(lines)), fontsize=11)
+        ax.set_xlim(-6, 92)
+        ax.set_ylim(-8, 64)
+        ax.set_aspect("equal")
+        ax.set_xlabel("mm from the toe (toe on the left, as when looking at the face)", fontsize=9)
+        ax.set_ylabel("mm above the leading edge", fontsize=9)
+        ax.tick_params(labelsize=8)
+    fig.suptitle("What the system would have shown: impact on the face and the fused numbers. Research runner; reads no face photo.", fontsize=12)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.savefig(AUDIT / "figures" / ("system-run%s.png" % TAG), dpi=70)

@@ -23,14 +23,17 @@ from common import AUDIT
 CROP = (-170, 205, -100, 145)
 FOCAL = 1000.0001
 RISE_PX = 1.5
+# PROTOCOL addendum 16: multipliers for the sensitivity test; 1.0 = the runner as frozen
+PERTURB = {"range": 1.0, "focal": 1.0, "club_speed": 1.0}
 
 
 def build(shot, say=lambda *_a: None, use_track_bracket=True):
-    replay = json.loads((AUDIT / "results" / ("shot%d" % shot) / "replay.json").read_text())
+    replay = json.loads(common.replay_json(shot).read_text())
     fs = replay["stages"]["full_shot"]
     ctx, m = fs["camera_fusion_context"], fs["metrics"]
     box = ctx["box_resting_ball"]
-    lens_mm = 1000.0 * ctx["ball_range"]["details"]["lens_distance_m"]
+    lens_mm = 1000.0 * ctx["ball_range"]["details"]["lens_distance_m"] * PERTURB["range"]
+    focal = FOCAL * PERTURB["focal"]
     yaw = ctx["geometry"]["parameters"]["ball_horizontal_output_offset_deg"]
     full, ts = common.frames(shot)
     h, w = full.shape[1:]
@@ -64,7 +67,7 @@ def build(shot, say=lambda *_a: None, use_track_bracket=True):
     say("   setup_free: ball (top-edge rise, sideways px) by frame: %s -> last frame measured at rest %d" % (
         " ".join("f%d %s" % (f, "n/a" if r is None else "%+.1f,%+.1f" % (r, x)) for f, r, x in log if rest - 3 <= f <= rest + 2), rest))
     centre = [w / 2.0 - 0.5 - x0, h / 2.0 - 0.5 - y0]
-    scene = geom.Scene(FOCAL, centre, (ball["x"], ball["y"]), lens_mm)
+    scene = geom.Scene(focal, centre, (ball["x"], ball["y"]), lens_mm)
     # PROTOCOL note 10b (amendment): the head can cover the resting ball on its last frames. The first moved frame is
     # the earliest fc for which the ball's own track puts mid-contact between frame fc-1 and frame fc.
     import ball_track_lib as btl
@@ -91,7 +94,7 @@ def build(shot, say=lambda *_a: None, use_track_bracket=True):
         if first_moved is None:
             raise RuntimeError("no first moved frame whose ball track puts mid-contact inside its own bracket")
         rest = first_moved - 1
-    speed = m["club_speed"]["value"] * 0.44704
+    speed = m["club_speed"]["value"] * 0.44704 * PERTURB["club_speed"]
     path, attack = m["club_path"]["value"] - yaw, m["attack_angle"]["value"]
     angles = (m["face_angle"]["value"] - yaw, m["dynamic_loft"]["value"], geom.STATIC_LIE - m["dynamic_lie"]["value"])
     p, a = math.radians(path), math.radians(attack)
@@ -99,7 +102,7 @@ def build(shot, say=lambda *_a: None, use_track_bracket=True):
     contact_ms = 0.5 * (times[rest] + times[first_moved])  # a reference instant only; the ball track finds mid-contact
     toe, up, normal = geom.axes(*angles)
     origin_rest = scene.ball - geom.BALL_RADIUS_MM * normal - v3 * (contact_ms - times[rest])
-    prep = {"camera": {"focal_px": FOCAL, "principal_point_px": centre}, "ball": ball, "ball_range_mm": lens_mm, "frame_time_ms": times, "contact_ms": contact_ms,
+    prep = {"camera": {"focal_px": focal, "principal_point_px": centre}, "ball": ball, "ball_range_mm": lens_mm, "frame_time_ms": times, "contact_ms": contact_ms,
             "roi_origin": [x0, y0]}
     d = {"bracket_frames": [rest, first_moved], "club_speed_mps": speed, "club_path": {"value": path}, "attack_angle": {"value": attack}}
     s = {"state": {"replay_metrics": {k: m[k]["value"] for k in ("club_path", "attack_angle", "launch_horizontal", "launch_vertical", "face_angle", "dynamic_loft", "dynamic_lie")}, "yaw": yaw},

@@ -771,3 +771,92 @@ figures/system-run.png, all4-on-photo-system.png)
   from this session's folders; pointing it at a new session is a path change, to be made and port-checked on these
   four shots before the new session is touched.
   Application 0fa9870b unchanged and clean. Nothing was written into either session folder.
+
+ADDENDUM 15 (16 November): THE RUNNER ON ANY SESSION; THE GENERIC MODEL RUN ONCE (PROTOCOL addendum 15, note 15a;
+scripts/common.py, system_run.py, replay_any.py, sessions/*.json; results/SYSTEM-RUN-generic.txt,
+SYSTEM-RUN-generic-freewidth.txt, SYSTEM-RUN-t1.txt; figures/all4-on-photo-system-generic.png)
+  A. READY FOR A BLIND TEST. The runner now takes its session from a small file (AUDIT_SESSION). Pointed back at the
+  session it was built on it reproduces the hashed output byte for byte. It refuses captures that are not 640x400
+  at 276 frames a second and says so (checked on the earlier session's three shots). For new shots:
+     1. write sessions/<name>.json: {"name", "run_dir" = the session's paired/run-NN folder, "prefix"}
+     2. AUDIT_SESSION=<that file> replay_any.py <shots>      (the application's own replay, unmodified)
+     3. AUDIT_SESSION=<that file> system_run.py <shots>      -> results/SYSTEM-RUN-<name>.txt; hash it
+     4. only then open the face photos and measure the marks.
+  B. THE GENERIC MODEL, the one production keeps. Same runner, same frames, the application's generic iron outline
+  at its own size in place of the TS4's; one execution each, hashed. Misses against the marks, heel-toe / height:
+                                   shot 1        shot 2        shot 3        shot 4
+     TS4 model (addendum 14)      +0.8 / -1.0   -1.3 / +0.3   -1.5 / +0.7   -1.9 / -1.6
+     generic, width fixed         +5.1 / +2.0   +3.4 / +3.2   +2.2 / +3.1   +1.8 / +1.5
+     generic, width free          +5.2 / +2.0   -0.1 / +3.9   +2.0 / +3.3   +1.7 / +1.4
+     application today            -0.8 / -10.1  refused       +0.5 / -      -2.8 / -
+  What it shows on these four shots:
+   - the generic model is 2.3 to 5.5 mm from the mark on every shot, where the application today gives one full
+     reading, 10 mm out;
+   - its error is mostly one-sided: high by 1.4 to 3.9 mm and toe-shy by 1.7 to 5.2 mm on all four. That is what a
+     shape that is not this club's should do: an offset per club, not scatter;
+   - the free width helps one shot (shot 2 heel-toe, 3.4 to -0.1, width 0.877) and changes the others by 0.2 mm;
+   - I predicted about 5 mm high from the taller generic top line; it is about half that.
+  Not blind: same four shots, marks known. One club: whether the generic offset is the same size and sign on
+  another iron is not known.
+
+ADDENDUM 16 (16 November): HOW FAR EACH INPUT MOVES THE READING (PROTOCOL addendum 16, note 16a; scripts/budget.py;
+results/BUDGET.txt, budget.json). Also: HANDOFF-TO-CODEX.txt addendum 3 replaces its stale addendum 2.
+  The frozen runner (TS4), one input moved at a time, everything downstream recomputed. No mark read. Shift of the
+  reading in mm, heel-toe / height:
+                                 shot 1 (toe)   shot 2 (centre)  shot 3 (centre)  shot 4 (heel)
+     ball distance +5 %          -4.1 / -0.7    -2.6 / -1.8      -1.8 / -0.2      -0.0 / -0.9
+     focal AND distance +5 %     -0.1 /  0.0     0.0 /  0.0       0.0 / +0.1      +0.1 / +0.1
+     club speed +5 %              0.0 /  0.0     0.0 / +0.1       0.0 /  0.0       0.0 /  0.0
+     mid-contact +0.2 ms         +1.3 / +0.3    +0.2 / +0.6       0.0 / -0.4      -0.5 / -0.1
+     loft +3 deg                 -0.1 / -1.6    -0.5 / -1.8      -0.6 / -1.5      -0.3 / -2.0
+     face +3 deg                 -0.4 / +0.5    +0.4 / +0.4      +0.2 / +0.2      +0.6 / +0.2
+     roll +2 deg                 +1.8 / -1.2    +2.5 / -0.1      +1.9 / +0.4      +1.6 / +1.1
+     rim thickness +1 mm         -0.3 / -1.0    -0.5 / -1.0      -0.2 / -1.0      -0.2 / -1.1
+     top edge +1 px              +0.6 / +1.5    +0.8 / +1.7      +0.9 / +2.0      +0.8 / +2.1
+     ferrule, frame after, +1 px +0.5 / +1.2    +0.8 / +1.6      +0.6 / +1.3      +0.2 / +0.5
+  WHAT IT SAYS
+   - HEEL-TOE RESTS ON THE DISTANCE TO THE BALL. One per cent of distance is about 0.8 mm at the toe, 0.4 to 0.5 mm
+     at the centre, nothing at the heel (the model is pinned at the hosel and the error grows toward the toe). The
+     application states that distance to 8 % on shot 1 and 14 to 16 % on shots 2 to 4 (one-sided ball rim). At its
+     own figure the heel-toe reading would be uncertain by 5.7 to 7.4 mm on shots 1 to 3.
+   - The four heel-toe misses were 0.8 to 1.9 mm. So on these shots the distance was in fact right to a few per
+     cent, far better than the application claims for it. Nothing here shows that will hold on other shots.
+   - A wrong focal length does not matter: the distance is computed from it, and the two errors cancel.
+   - Roll (the lie the shaft shows) is the second heel-toe term, about 1 mm per degree. I had expected under 1 mm
+     for 2 deg; I was wrong. The application labels its roll +-4 to 6 deg.
+   - HEIGHT rests on edges one pixel wide: the top edge (1.5 to 2.1 mm per px), the ferrule on the frame after (0.5
+     to 1.6), the rim thickness (1 mm per mm) and the loft (0.5 to 0.7 mm per degree). Together about +-3 mm. At
+     640x400 one pixel is 1.7 to 2.3 mm at the ball, so this is the floor of the camera mode, not of the method.
+  A fair expectation for unseen shots, from this and not from the four known marks: height about +-3 mm; heel-toe
+  about +-2 mm if the ball's distance and the roll are right to 2 % and 1 deg, and several mm worse if they are
+  only as good as the application says. The four-shot agreement (within 2.5 mm) is consistent with that and a
+  little better, as a method developed on them should be.
+
+ADDENDUM 17 (16 November): CAN THE BALL'S DISTANCE BE MEASURED BETTER FROM WHAT IS RECORDED? NOT BY THESE TWO ROUTES
+(PROTOCOL addendum 17, note 17a; scripts/ball_size.py; results/BALL-SIZE.txt; figures/ball-size.png)
+  THE IWR. Its record has a range-against-time line for the ball on all four shots, scatter 1 to 2 cm. What is
+  missing is the contact instant on the IWR's clock; the record says so itself. Crossing the club's line with the
+  ball's does not supply it (different scatterers a few cm apart; 1 cm of that offset is 4 cm of range because ball
+  and club speeds are close). With a clock shared between camera and IWR that line would give the distance to
+  about 1 %. Nothing was changed; this is a recommendation for the application.
+  THE CAMERA. The resting ball measured on the median of 31 frames, edge = steepest fall of brightness on the upper
+  arc. Against the application's diameters: -1.1, -5.0, +0.3, +2.5 %.
+     (a) agrees with the application where it saw the rim all round (shot 1): 1.1 % -> PASS
+     (b) left and right halves of the arc give the same radius within 3 %: 4.9, 2.2, 5.0, 3.5 % -> FAIL. The left
+         half is smaller on every shot: the edge sits differently on the lit and the shaded side.
+     (c) one camera pitch and one lens height fit all four distances better than with the application's: 1.6 %
+         against 1.5 % -> FAIL (no better).
+  The runner was NOT run with the new distances, as the rule required.
+  WHAT IT SAYS
+   - From the ball's size, at 19 to 24 px across with one-sided light, the distance is good to about 3 to 5 %: the
+     lit/shaded asymmetry is one pixel in twenty. That is far better than the 14-16 % the application assigns to
+     shots 2 to 4, and no better than the application's own number can be made by a sharper edge finder.
+   - Both sets of distances fit one flat surface and one fixed camera to 1.5 %. That check has little power (two
+     free numbers, four shots), but it agrees with the heel-toe evidence that the application's distances are
+     mutually consistent to a few per cent.
+   - At 3 to 5 % the distance alone puts +-2.5 to 4 mm on heel-toe at the toe, half that at the centre, nothing at
+     the heel. To do better needs something other than the ball's size: the IWR with a shared clock, or a ball
+     position measured once per session.
+   - Side result, not acted on: the fit puts the lens 57 to 63 mm above the ball's centre and the camera 1.7 to
+     1.8 deg down, where the runner assumes 73.65 mm and infers 2.1 to 2.2 deg. Half a degree of pitch is half a
+     degree of launch and attack and about 0.2 mm of height through the loft.

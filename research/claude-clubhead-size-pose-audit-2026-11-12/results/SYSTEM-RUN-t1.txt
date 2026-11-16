@@ -1,0 +1,11 @@
+SYSTEM RUN (PROTOCOL addendum 14). One procedure for every shot; no face photo and no mark is read.
+
+SHOT 2   radar: ball nan mph, club nan mph (line of sight)
+   IMPACT   NO READING: recorded at 1280x800, 8.69 ms between frames: the runner is defined at 640x400 and 276 frames a second
+
+SHOT 3   radar: ball nan mph, club nan mph (line of sight)
+   IMPACT   NO READING: recorded at 1280x800, 8.69 ms between frames: the runner is defined at 640x400 and 276 frames a second
+
+SHOT 33   radar: ball nan mph, club nan mph (line of sight)
+   IMPACT   NO READING: recorded at 1280x800, 8.69 ms between frames: the runner is defined at 640x400 and 276 frames a second
+

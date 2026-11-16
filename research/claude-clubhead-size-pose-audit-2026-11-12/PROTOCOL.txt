@@ -404,3 +404,100 @@ ADDENDUM 14 (13 Nov 2026; written before the runner is run). ONE RUNNER, FROZEN,
   0.5 to 2.5 ms. That would be a new, unvalidated method tested once: a failure could not be told from the
   adaptation, and a success would be luck. A blind test must not be spent that way. The four photos stay unopened
   and unused. A genuine blind test needs new shots captured as the four were (640x400, 276 fps, arm6).
+
+ADDENDUM 15 (16 Nov 2026; written before running). THE RUNNER ON ANY SESSION; THE GENERIC MODEL, ONCE
+  State on 16 Nov: nothing changed since the push (workspace e4a495d, application 0fa9870b clean), no new session.
+  Owner: continue. Two things that need no new shots.
+  A. SESSION INDEPENDENCE, so a blind test can start the day new shots exist. common.py takes an optional
+     AUDIT_SESSION file (name, run folder, results prefix); captures are then found from that session's own log and
+     replays kept under results/<prefix>shot<N>/. system_run.py refuses a capture that is not 640x400 with 3.3 to
+     3.9 ms between frames, and says why. Nothing in the method changes.
+     PORT CHECK, before anything else: with AUDIT_SESSION pointing at the SAME session the four shots came from, the
+     runner's text output must be byte-identical to results/SYSTEM-RUN.txt (sha256 ab8fe5cd...). That exercises the
+     log parsing and every changed line without producing anything new.
+     GUARD CHECK: pointed at the earlier session (outdoor-test-1), shots 2, 3 and 33 must be refused for their
+     recording mode. No face photo is read by either check.
+  B. THE GENERIC MODEL. The owner keeps the generic model for production; the TS4 model was only ever a test. Every
+     length-free result so far draws the TS4's own outline. ONE execution of the runner per variant, nothing tuned,
+     no second try:
+       G1  MODEL=generic: the application's iron outline at its own size (rig.generic(), sole 19.9 mm, bounce 3,
+           its own shaft-axis position 78.2 mm from its toe), width fixed.
+       G2  the same with the width free (0.85..1.15), the variant written for clubs whose blade length is not known.
+     Readings are mm from the generic model's toe and above its leading edge, compared with the same marks.
+     EXPECTATION, written first: addendum 7 found the generic top line about 5 mm higher along the blade than this
+     club's. Anchored on the top edge, the generic model should therefore sit about 5 mm lower and read about 5 mm
+     HIGH in height on every shot. Heel-toe: the generic axis sits 3 mm further from the toe, so G1 should read a
+     few mm further from the toe than the TS4 run; G2 may pull that back. If G1 is within 4 mm both ways on all four
+     I am wrong about the top line and the generic model is good enough here.
+     Whatever comes out is the answer for these four shots; the marks are known, so this is not a blind result.
+  NOTE 15a (results). A: port check byte-identical (SYSTEM-RUN.txt and the run through AUDIT_SESSION both sha256
+  ab8fe5cd...; the duplicate was deleted). Guard check: the earlier session's shots 2, 3, 33 are refused with
+  "recorded at 1280x800, 8.69 ms between frames". scripts/replay_any.py, the replay step for a new session,
+  reproduces results/t1-shot2/replay.json byte for byte.
+  B: one execution each.
+     results/SYSTEM-RUN-generic.txt            sha256 9bdcc7846bdd187e225a0968b6288acfb08fdaca432f45ffb5ce267e3acf9217
+     results/SYSTEM-RUN-generic-freewidth.txt  sha256 5a834d55d015c6fc7266f83c45b9f606d2f5e7642bd4307da3c2bdd26a0b66ec
+     G1 misses (heel-toe / height): +5.1/+2.0, +3.4/+3.2, +2.2/+3.1, +1.8/+1.5.  G2: +5.2/+2.0, -0.1/+3.9,
+     +2.0/+3.3, +1.7/+1.4 (widths 1.001, 0.877, 0.983, 1.007).
+     My expectation was half right: the generic model reads high on every shot, but by 1.4 to 3.9 mm, not 5; and
+     further from the toe on every shot, by 1.7 to 5.2 mm. The 4 mm rule fails on shot 1's heel-toe only.
+
+ADDENDUM 16 (16 Nov 2026; written before running). HOW FAR EACH INPUT MOVES THE READING
+  Owner: continue. Still no new shots. Open since addendum 10: "heel-toe scales with range", stated, never tested;
+  and the agreement of four known shots says nothing about how much the reading rests on inputs the application
+  itself labels uncertain (ball range +-8 to 16 %, focal length +-8 %, angles +-6 deg).
+  Test: the frozen runner (TS4, addendum 14), each shot, ONE input moved at a time, everything downstream recomputed
+  the runner's own way. The reading's shift (heel-toe, height) is recorded; no mark is read.
+     through the whole runner (frames, ball track, descent, fusion, placement):
+        range +5 %            the ball's distance alone (as a ball-size error would give)
+        focal and range +5 %  together (as a wrong focal length would give: the range comes from focal x size)
+        club speed +5 %       (depth travelled between frames)
+     from the fused angles on (placement and reading only):
+        mid-contact +0.2 ms;  loft +3 deg;  face +3 deg;  roll +2 deg;  rim thickness +1 mm;
+        top edge +1 px (every cavity-edge point lower by one pixel);  ferrule on the frame after +1 px
+  Sizes are round steps for a sensitivity, not claimed errors. The budget then uses the application's own stated
+  uncertainties where it states one (range: its per-shot sigma; focal 8 %; contact time: its per-shot sigma) and one
+  pixel for the two edge terms.
+  Nothing is fitted and no result can change the runner. EXPECTATION, written first: range alone moves heel-toe by
+  roughly the reading's distance from the shaft axis times 5 % (up to 3 mm on the toe shot, under 1 mm on the heel
+  shot) and height little; the two pixel terms move height by about 2 mm each; loft about 0.5 mm per degree; face
+  and roll under 1 mm.
+  Change to the runner's file: its main section is put under "if __name__ == '__main__'" and its per-shot function
+  is split in two so the test can reuse a shot's frames; perturbation hooks default to zero. PORT CHECK first: the
+  unperturbed output must again be byte-identical to results/SYSTEM-RUN.txt.
+  Script budget.py; results/BUDGET.txt.
+  NOTE 16a (results). Port check after the split: byte-identical again. One execution of budget.py.
+  Against my expectation: range alone moves heel-toe by 4.1 / 2.6 / 1.8 / 0.0 mm per 5 % (toe shot to heel shot;
+  I had said up to 3 and under 1: the pattern holds, the toe shot is larger). The two pixel terms move height by
+  1.5-2.1 and 0.5-1.6 mm (I had said about 2 each). Loft 0.5 to 0.7 mm per degree (as said). Face under 0.6 mm (as
+  said). WRONG: roll. I had said under 1 mm; 2 deg of roll moves heel-toe by 1.6 to 2.5 mm.
+  Not expected at all: focal length and range moved together change nothing (0.1 mm), nor does club speed.
+
+ADDENDUM 17 (16 Nov 2026; written before running). CAN THE BALL'S DISTANCE BE MEASURED BETTER FROM WHAT IS RECORDED?
+  Addendum 16: heel-toe rests on the ball's distance (0.8 mm per 1 % at the toe); the application states it to 8 %
+  (shot 1, rim seen all round) and 14-16 % (shots 2-4, rim seen on the lit side only).
+  Looked at first, nothing measured: the IWR. Its record holds a range-against-time line for the ball on all four
+  shots (rms 0.23 to 0.46 bins of 4.69 cm) and for the club on shots 1 and 4. The ball's range at contact needs the
+  contact instant on the IWR's clock, which the record does not have ("no camera contact time on the IWR ring
+  clock"). Crossing the club line with the ball line does not supply it: on shot 1 they cross at 1.9 ms and 1.46 m
+  while the club is still tracked approaching until 10.5 ms, so the two lines are different scatterers a few cm
+  apart, and with ball and club speeds this close 1 cm of that offset is 4 cm of range. Not usable as recorded.
+  A clock shared between camera and IWR would turn that line into a range good to about 1 %. Recommendation only.
+  TEST (scripts/ball_size.py): the resting ball on the median of the first 31 frames of each capture; radial rays
+  every 3 deg over the upper arc (-20..200 deg, 0 = image right, 90 = up); on each ray the edge is the point of
+  steepest fall in brightness going outward (bilinear samples every 0.1 px, 0.5 px smoothing, at least 3 DN/px),
+  not the half-level my earlier routine used (which sits inside the true edge by an amount that depends on the
+  shading); robust circle; distance = the application's lens distance x its diameter / the new diameter.
+  RULES, before running:
+   (a) shot 1, where the application saw the rim all round: the new diameter within 2 % of the application's.
+   (b) on every shot the left 110 deg and right 110 deg of the arc give radii within 3 % of each other.
+   (c) fixed camera, flat mat: with the right distances one camera pitch and one lens height above the ball fit all
+       four shots. The rms misfit of the four distances after fitting those two numbers must be smaller with the new
+       diameters than with the application's. (This check is itself only good to 1-2 %: 0.7 mm of height is 1 %.)
+  Only if (a) and (b) hold: ONE execution of the frozen runner with each shot's distance replaced, hashed, then set
+  beside the marks. The marks are known, so that would be a development result. If (a) or (b) fails, no runner run.
+  Expectation: I do not know. The two existing estimators (application's, my half-level) already differ by 1 to
+  13 % from shot to shot, so at least one is off by several per cent on the one-sided shots.
+  NOTE 17a (result; one execution). (a) PASS, 1.1 %. (b) FAIL: left and right arcs differ by 4.9, 2.2, 5.0, 3.5 %,
+  the left arc smaller on every shot. (c) FAIL: 1.6 % against 1.5 %. The runner was not run with the new distances.
+  New diameters against the application's: -1.1, -5.0, +0.3, +2.5 %.

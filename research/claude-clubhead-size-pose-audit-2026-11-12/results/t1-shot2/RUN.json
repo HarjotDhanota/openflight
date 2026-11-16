@@ -1,5 +1,6 @@
 {
  "application_head": "0fa9870bec40d50c25d6da00b06850afea94c4c4",
+ "session": "t1",
  "args": [
   "F:\\Coding\\OpenFlight\\pi-handoff\\Harjot-outdoor-test-1\\arm5\\paired\\run-01\\session_20261024_171945_arm5.jsonl",
   "2",
@@ -12,5 +13,5 @@
  ],
  "returncode": 0,
  "exception": null,
- "elapsed_s": 11.89
+ "elapsed_s": 19.32
 }

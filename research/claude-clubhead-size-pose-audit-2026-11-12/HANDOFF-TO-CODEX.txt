@@ -105,3 +105,34 @@ ADDENDUM 2 (13 November) - SUPERSEDES SECTION 1's "not the size", SECTION 4's R1
    5. T1 to T5, R2, R3, R6 as before. Drop R1 (the carry) and the section 5 readout.
   Not shown: anything about loft, face or roll. From behind the outline cannot read the face angle to better than
   about 10 degrees. Figures: figures/fit-trace-shot1.png, place3d-shot1/3/4.png.
+
+ADDENDUM 3 (16 November) - SUPERSEDES ADDENDUM 2. Read REPORT addenda 7, 9, 10, 13 (to its end), 14 and 15 first.
+  Withdrawn from addendum 2:
+   - "the drawing is about 8 % bigger than this club". It is not a size: the generic top line stands about 5 mm
+     higher along the blade than this club's (REPORT addendum 7).
+   - item 3, a per-club size learned on clear-air frames. Clear-air frames cannot give a club length: the shaft
+     still leans differently there and from behind the lean is invisible (addendum 11, failed test).
+   - item 2's "top edge" as measured then. That finder returns the upper edge of the dark cavity, 5 to 7 mm below
+     the head's true top; the bright top-line rim lies between (addendum 13).
+  What the research runner does now (scripts/system_run.py; one procedure, no per-shot setting, no club length):
+   1. Contact frames and the mid-contact instant from the ball's own flight, the radar speed taken as line-of-sight
+      speed. Works when the head hides the resting ball on its last frames (shot 2).
+   2. Launch from that track; attack from the FERRULE's descent, not the heel-sole corner, which stalls at the turf
+      line on a fat shot and gave shot 3 an attack of the wrong sign (addendum 9); camera pitch from the resting
+      ball; face and loft by the application's own inversion. The IWR is not used.
+   3. Placement on the last rest frame: the model's shaft axis on the observed shaft line (across the shaft only);
+      the cavity's upper edge raised by one rim thickness for the swing (measured on that frame and the one
+      before); the cavity's toe-side edge plus the same rim. The head is carried to the first moved frame by the
+      ferrule at the distance the rest placement itself implies.
+   4. The reading at mid-contact, the face touching the ball.
+  On four shots of one club, marks known throughout (NOT a blind result): this club's own outline within 2.5 mm of
+  every mark; the application's generic outline 2.3 to 5.5 mm, always high and toe-shy. The application today gives
+  one full reading, 10 mm out, and refuses the rest in height or whole.
+  Limits to carry forward:
+   - No accuracy claim. Seven passes were made over these four shots. One club, one session, one frame rate.
+   - The top-edge and toe finders key on the dark cavity of a cavity-back iron. A blade, a hybrid or a wood has no
+     such cavity. Not tested, and not expected to work unchanged.
+   - A top-edge placement needs the loft right: about 0.5 mm of height per degree.
+   - Defined at 640x400 and 276 frames a second; the runner refuses anything else.
+  No production patch has been made or is proposed here. Before one: new 276 fps shots with face photos, run blind
+  by the procedure in REPORT addendum 15 A.

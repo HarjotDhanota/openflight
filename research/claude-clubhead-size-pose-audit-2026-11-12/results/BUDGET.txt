@@ -1,0 +1,53 @@
+SHOT 1   base reading 13.1 / 22.8 mm (from toe / above leading edge); application's range uncertainty 8 %
+   mid-contact +0.2 ms      ->  +1.3 mm heel-toe,  +0.3 mm height
+   loft +3 deg              ->  -0.1 mm heel-toe,  -1.6 mm height
+   face +3 deg              ->  -0.4 mm heel-toe,  +0.5 mm height
+   roll +2 deg              ->  +1.8 mm heel-toe,  -1.2 mm height
+   rim thickness +1 mm      ->  -0.3 mm heel-toe,  -1.0 mm height
+   top edge +1 px           ->  +0.6 mm heel-toe,  +1.5 mm height
+   ferrule after +1 px      ->  +0.5 mm heel-toe,  +1.2 mm height
+   range +5 %               ->  -4.1 mm heel-toe,  -0.7 mm height
+   focal and range +5 %     ->  -0.1 mm heel-toe,  +0.0 mm height
+   club speed +5 %          ->  -0.0 mm heel-toe,  +0.0 mm height
+   BUDGET (root sum of squares): +-6.6 mm heel-toe, +-2.9 mm height   [range (application's sigma) 6.5/1.2; focal 8 % 0.1/0.0; contact time 0.1 ms 0.7/0.2; top edge 1 px 0.6/1.5; ferrule 1 px 0.5/1.2; rim 1 mm 0.3/1.0; loft 3 deg 0.1/1.6; face 3 deg 0.4/0.5]
+
+SHOT 2   base reading 42.0 / 12.6 mm (from toe / above leading edge); application's range uncertainty 14 %
+   mid-contact +0.2 ms      ->  +0.2 mm heel-toe,  +0.6 mm height
+   loft +3 deg              ->  -0.5 mm heel-toe,  -1.8 mm height
+   face +3 deg              ->  +0.4 mm heel-toe,  +0.4 mm height
+   roll +2 deg              ->  +2.5 mm heel-toe,  -0.1 mm height
+   rim thickness +1 mm      ->  -0.5 mm heel-toe,  -1.0 mm height
+   top edge +1 px           ->  +0.8 mm heel-toe,  +1.7 mm height
+   ferrule after +1 px      ->  +0.8 mm heel-toe,  +1.6 mm height
+   range +5 %               ->  -2.6 mm heel-toe,  -1.8 mm height
+   focal and range +5 %     ->  -0.0 mm heel-toe,  -0.0 mm height
+   club speed +5 %          ->  -0.0 mm heel-toe,  +0.1 mm height
+   BUDGET (root sum of squares): +-7.4 mm heel-toe, +-6.0 mm height   [range (application's sigma) 7.3/5.1; focal 8 % 0.0/0.0; contact time 0.1 ms 0.1/0.3; top edge 1 px 0.8/1.7; ferrule 1 px 0.8/1.6; rim 1 mm 0.5/1.0; loft 3 deg 0.5/1.8; face 3 deg 0.4/0.4]
+
+SHOT 3   base reading 42.0 / 31.0 mm (from toe / above leading edge); application's range uncertainty 16 %
+   mid-contact +0.2 ms      ->  +0.0 mm heel-toe,  -0.4 mm height
+   loft +3 deg              ->  -0.6 mm heel-toe,  -1.5 mm height
+   face +3 deg              ->  +0.2 mm heel-toe,  +0.2 mm height
+   roll +2 deg              ->  +1.9 mm heel-toe,  +0.4 mm height
+   rim thickness +1 mm      ->  -0.2 mm heel-toe,  -1.0 mm height
+   top edge +1 px           ->  +0.9 mm heel-toe,  +2.0 mm height
+   ferrule after +1 px      ->  +0.6 mm heel-toe,  +1.3 mm height
+   range +5 %               ->  -1.8 mm heel-toe,  -0.2 mm height
+   focal and range +5 %     ->  +0.0 mm heel-toe,  +0.1 mm height
+   club speed +5 %          ->  -0.0 mm heel-toe,  +0.0 mm height
+   BUDGET (root sum of squares): +-5.7 mm heel-toe, +-3.1 mm height   [range (application's sigma) 5.6/0.8; focal 8 % 0.1/0.1; contact time 0.1 ms 0.0/0.2; top edge 1 px 0.9/2.0; ferrule 1 px 0.6/1.3; rim 1 mm 0.2/1.0; loft 3 deg 0.6/1.5; face 3 deg 0.2/0.2]
+
+SHOT 4   base reading 64.2 / 26.5 mm (from toe / above leading edge); application's range uncertainty 15 %
+   mid-contact +0.2 ms      ->  -0.5 mm heel-toe,  -0.1 mm height
+   loft +3 deg              ->  -0.3 mm heel-toe,  -2.0 mm height
+   face +3 deg              ->  +0.6 mm heel-toe,  +0.2 mm height
+   roll +2 deg              ->  +1.6 mm heel-toe,  +1.1 mm height
+   rim thickness +1 mm      ->  -0.2 mm heel-toe,  -1.1 mm height
+   top edge +1 px           ->  +0.8 mm heel-toe,  +2.1 mm height
+   ferrule after +1 px      ->  +0.2 mm heel-toe,  +0.5 mm height
+   range +5 %               ->  -0.0 mm heel-toe,  -0.9 mm height
+   focal and range +5 %     ->  +0.1 mm heel-toe,  +0.1 mm height
+   club speed +5 %          ->  -0.0 mm heel-toe,  +0.0 mm height
+   BUDGET (root sum of squares): +-1.1 mm heel-toe, +-4.1 mm height   [range (application's sigma) 0.0/2.6; focal 8 % 0.1/0.2; contact time 0.1 ms 0.3/0.0; top edge 1 px 0.8/2.1; ferrule 1 px 0.2/0.5; rim 1 mm 0.2/1.1; loft 3 deg 0.3/2.0; face 3 deg 0.6/0.2]
+
+done
